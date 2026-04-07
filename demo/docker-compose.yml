@@ -1,0 +1,16 @@
+services:
+  frontend:
+    image: nginx:alpine
+    container_name: my-frontend
+    ports:
+      - "9999:80"
+    volumes:
+      - ./dist:/usr/share/nginx/html
+      - ./ServiceConfig/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - 36_network
+    restart: always
+
+networks:
+  36_network:
+    driver: bridge
