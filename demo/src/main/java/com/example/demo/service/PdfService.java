@@ -28,7 +28,6 @@ public class PdfService {
 
     public byte[] processPdf(InputStream inputStream) throws Exception {
 
-        // 🔥 dùng temp file thay vì RAM
         File tempFile = File.createTempFile("output_", ".pdf");
 
         try (
@@ -37,16 +36,12 @@ public class PdfService {
                 PdfDocument pdfDoc = new PdfDocument(reader, writer)
         ) {
 
-            // ===== 1. Extract invoice =====
             String invoice = extractInvoice(pdfDoc);
 
-            // ===== 2. Generate DataMatrix (1 lần duy nhất)
             byte[] barcodeBytes = generateDataMatrixBytes(invoice);
 
-            // ===== 3. Reuse font (tối ưu)
             PdfFont font = PdfFontFactory.createFont();
 
-            // ===== 4. Loop page =====
             int totalPages = pdfDoc.getNumberOfPages();
 
             for (int i = 1; i <= totalPages; i++) {
@@ -58,7 +53,6 @@ public class PdfService {
 
                 Canvas canvas = new Canvas(page, page.getPageSize());
 
-                // 🔹 WATERMARK
                 canvas.setFont(font)
                         .setFontSize(12)
                         .setFontColor(ColorConstants.GRAY)
@@ -72,7 +66,6 @@ public class PdfService {
                                 0
                         );
 
-                // 🔹 DATAMATRIX
                 Image img = new Image(ImageDataFactory.create(barcodeBytes));
                 img.setFixedPosition(i, width - 140, 20);
                 img.scaleToFit(120, 120);
@@ -82,10 +75,8 @@ public class PdfService {
             }
         }
 
-        // 🔥 đọc file sau khi xử lý xong
         byte[] result = Files.readAllBytes(tempFile.toPath());
 
-        // cleanup
         tempFile.delete();
 
         return result;
